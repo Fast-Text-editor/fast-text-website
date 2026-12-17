@@ -21,13 +21,29 @@ python3 -m http.server 8080
 Opening `index.html` directly works too, except clipboard access, which
 browsers only allow in a secure context (`http://localhost` counts).
 
-## Deploy
+## Deploy to Vercel
 
-The site is deployable to any static host. For GitHub Pages:
+The site is pure static files, so Vercel needs no build step. `vercel.json`
+adds clean URLs, a couple of security headers and short-lived caching for CSS
+and JS.
 
-1. Push this directory to a repository (it can live beside the editor source).
-2. In **Settings → Pages**, choose the branch and the `/` or `/docs` folder.
-3. Optionally add a `CNAME` file with your custom domain.
+From the CLI:
+
+```sh
+cd fast-text-website
+npx vercel          # preview deployment
+npx vercel --prod   # production
+```
+
+Or import the repository in the Vercel dashboard:
+
+- **Framework preset**: Other
+- **Root directory**: the folder containing `index.html` (this directory)
+- **Build command**: leave empty
+- **Output directory**: leave empty (the root is served as-is)
+
+Any other static host works too: upload the files, or serve the directory with
+`python3 -m http.server`.
 
 ## Editing
 
