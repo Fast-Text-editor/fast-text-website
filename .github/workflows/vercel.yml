@@ -1,0 +1,42 @@
+name: Deploy to Vercel
+
+# Optional alternative to Vercel's Git integration: deploy on every push to
+# main once the repository has these secrets (Settings → Secrets and variables
+# → Actions):
+#
+#   VERCEL_TOKEN       a token from https://vercel.com/account/tokens
+#   VERCEL_ORG_ID      from `.vercel/project.json` after `vercel link`
+#   VERCEL_PROJECT_ID  from the same file
+#
+# Without the token the job skips instead of failing.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Deploy
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+        run: |
+          if [ -z "$VERCEL_TOKEN" ]; then
+            echo "::notice title=Vercel skipped::Add VERCEL_TOKEN (and VERCEL_ORG_ID / VERCEL_PROJECT_ID) to deploy from Actions."
+            exit 0
+          fi
+          npm i -g vercel@latest
+          vercel pull --yes --environment=production --token "$VERCEL_TOKEN"
+          vercel build --prod --token "$VERCEL_TOKEN"
+          vercel deploy --prebuilt --prod --token "$VERCEL_TOKEN"
